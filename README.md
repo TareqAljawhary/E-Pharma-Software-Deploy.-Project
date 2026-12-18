@@ -1,6 +1,7 @@
 # E-Pharma: package, deploy and observe
 
 **Software Deployment and Maintenance, Final Assignment (2026-27)**
+
 Software Deployment Project: Tareq Aljawhary (20232022862), Abdulrahman Thabit (20222022693), Mohamad Atrash (20222022443), Marwan Helwani (20222022508)
 
 E-Pharma is an online pharmacy marketplace (our graduation project): customers buy medicines from verified pharmacies,

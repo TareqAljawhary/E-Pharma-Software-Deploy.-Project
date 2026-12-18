@@ -1,0 +1,152 @@
+# CI/CD pipeline for E-Pharma: build -> test -> package (Docker images) -> push to GitHub Container Registry,
+# then start the whole stack with docker compose and check that it answers (smoke test).
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:           # "Run workflow" button in the Actions tab
+
+permissions:
+  contents: read
+  packages: write              # needed to push images to ghcr.io with GITHUB_TOKEN
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  # ---------- stage 1 + 2: build and test ----------
+  build-and-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        working-directory: backend
+        run: pip install -r requirements.txt
+
+      - name: Run backend tests (pytest)
+        working-directory: backend
+        run: python -m pytest -q --junitxml=test-results.xml
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: pytest-report
+          path: backend/test-results.xml
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Build the shop (frontend)
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build the E-Pharma Panel (frontend-panel)
+        working-directory: frontend-panel
+        run: |
+          npm ci
+          npm run build
+
+  # ---------- stage 3: package (Docker images) and push ----------
+  package:
+    name: Package Docker images
+    needs: build-and-test
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - name: backend
+            context: ./backend
+            dockerfile: ./backend/Dockerfile
+            app: ""
+          - name: shop
+            context: .
+            dockerfile: ./docker/frontend.Dockerfile
+            app: frontend
+          - name: panel
+            context: .
+            dockerfile: ./docker/frontend.Dockerfile
+            app: frontend-panel
+    steps:
+      - uses: actions/checkout@v5
+
+      # image names must be lowercase: ghcr.io/<owner>/epharma-backend
+      - name: Image name
+        id: img
+        run: echo "name=${REGISTRY}/${GITHUB_REPOSITORY_OWNER,,}/epharma-${{ matrix.name }}" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}   # given by GitHub automatically, nothing to set up
+
+      - name: Build (and push on main)
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          build-args: ${{ matrix.app && format('APP={0}', matrix.app) || '' }}
+          push: ${{ github.event_name != 'pull_request' }}
+          tags: |
+            ${{ steps.img.outputs.name }}:latest
+            ${{ steps.img.outputs.name }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+
+  # ---------- stage 4: start everything and check it works ----------
+  smoke-test:
+    name: Deploy with Docker Compose and smoke test
+    needs: package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Start the stack
+        run: |
+          cp .env.example .env
+          docker compose up -d --build --wait --wait-timeout 300 backend shop panel prometheus
+
+      - name: Check health, metrics and the websites
+        run: |
+          curl --fail --silent http://localhost:8000/health
+          curl --fail --silent http://localhost:8000/metrics | grep http_requests_total
+          curl --fail --silent --output /dev/null http://localhost:5173/
+          curl --fail --silent --output /dev/null http://localhost:5174/
+          python3 scripts/traffic.py --rounds 3 --pause 0.2
+          # Prometheus must see the backend as up (1). Try for up to 60 seconds.
+          # -G + --data-urlencode: curl would otherwise treat the { } in the query as a pattern and drop them
+          for i in $(seq 1 12); do
+            if curl --fail --silent -G http://localhost:9090/api/v1/query --data-urlencode 'query=up{job="epharma-backend"}' | grep '"1"'; then exit 0; fi
+            sleep 5
+          done
+          echo "Prometheus does not see the backend as up"; exit 1
+
+      - name: Show backend logs
+        if: always()
+        run: docker compose logs backend | tail -50
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v

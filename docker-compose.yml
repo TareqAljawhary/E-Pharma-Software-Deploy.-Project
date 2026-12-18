@@ -1,0 +1,122 @@
+# E-Pharma + its deployment and observability tools, started together with:
+#     docker compose up -d --build
+#
+#   Shop (customers)          http://localhost:5173
+#   E-Pharma Panel (staff)    http://localhost:5174
+#   API + docs                http://localhost:8000/docs   (health: /health, metrics: /metrics)
+#   Grafana (dashboards+logs) http://localhost:3000        (user admin, password from .env)
+#   Prometheus                http://localhost:9090        (alerts: /alerts)
+#   Loki (log database)       http://localhost:3100        (used through Grafana)
+#   Grafana Alloy (log agent) http://localhost:12345
+#
+# Secrets (API key, JWT secret, Grafana password) come from a .env file next to this file,
+# which is NOT committed. Copy .env.example to .env to start.
+
+name: epharma
+
+services:
+  # ---------------- the application ----------------
+  backend:
+    build: ./backend
+    image: ${IMAGE_PREFIX:-epharma}/backend:${IMAGE_TAG:-local}
+    ports:
+      - "8000:8000"
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-local-docker-secret-change-me-in-env-file-0123456789}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-claude-haiku-5-5}
+      APP_OWNER: ${APP_OWNER:-E-Pharma Software Deployment Project}
+      DEMO_ENDPOINTS: "true"          # /demo/slow and /demo/error for the observability demo
+      LOG_FORMAT: json
+    volumes:
+      - backend-data:/data            # SQLite database + uploads survive restarts
+    restart: unless-stopped
+    labels:
+      logging: "loki"                 # Alloy only collects logs from containers with this label
+
+  shop:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+      args: { APP: frontend }
+    image: ${IMAGE_PREFIX:-epharma}/shop:${IMAGE_TAG:-local}
+    ports:
+      - "5173:80"
+    depends_on:
+      backend: { condition: service_healthy }
+    restart: unless-stopped
+    labels: { logging: "loki" }
+
+  panel:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+      args: { APP: frontend-panel }
+    image: ${IMAGE_PREFIX:-epharma}/panel:${IMAGE_TAG:-local}
+    ports:
+      - "5174:80"
+    depends_on:
+      backend: { condition: service_healthy }
+    restart: unless-stopped
+    labels: { logging: "loki" }
+
+  # ---------------- monitoring: Prometheus + Grafana ----------------
+  prometheus:
+    image: prom/prometheus:v3.8.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+    depends_on: [backend]
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.3.0
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /var/lib/grafana/dashboards/epharma.json
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on: [prometheus, loki]
+    restart: unless-stopped
+
+  # ---------------- logging: Loki + Alloy ----------------
+  loki:
+    image: grafana/loki:3.6.0
+    command: -config.file=/etc/loki/loki-config.yml
+    # the image's /loki folder belongs to root, so Loki (normally user 10001) could not write
+    # into the Docker volume there ("mkdir /loki/chunks: permission denied")
+    user: "0"
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./monitoring/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - loki-data:/loki
+    restart: unless-stopped
+
+  alloy:
+    image: grafana/alloy:v1.12.0
+    command: run --server.http.listen-addr=0.0.0.0:12345 --storage.path=/var/lib/alloy/data /etc/alloy/config.alloy
+    ports:
+      - "12345:12345"
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro   # to read the other containers' logs
+    depends_on: [loki]
+    restart: unless-stopped
+
+volumes:
+  backend-data:
+  prometheus-data:
+  grafana-data:
+  loki-data:

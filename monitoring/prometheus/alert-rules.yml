@@ -1,0 +1,37 @@
+# Alert rules. Prometheus evaluates them; see them at http://localhost:9090/alerts and in Grafana > Alerting.
+groups:
+  - name: epharma-alerts
+    rules:
+      # the backend has not answered the /metrics scrape for 30 seconds
+      - alert: EPharmaBackendDown
+        expr: up{job="epharma-backend"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "E-Pharma backend is down"
+          description: "Prometheus could not reach backend:8000/metrics for 30 seconds."
+
+      # more than 5% of requests in the last minute ended with a 5xx server error
+      - alert: EPharmaHighErrorRate
+        expr: |
+          sum(rate(http_requests_total{job="epharma-backend", status=~"5.."}[1m]))
+            / sum(rate(http_requests_total{job="epharma-backend"}[1m])) > 0.05
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "E-Pharma API error rate above 5%"
+          description: "{{ $value | humanizePercentage }} of requests failed with a server error in the last minute."
+
+      # 95% of requests should finish in under 1 second
+      - alert: EPharmaSlowResponses
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_request_duration_seconds_bucket{job="epharma-backend"}[1m]))) > 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "E-Pharma API is slow"
+          description: "95th percentile response time is {{ $value | humanizeDuration }}."

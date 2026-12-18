@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+    <marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#15803d"/></marker>
+    <marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ea580c"/></marker>
+    <marker id="l" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
+    <style>
+      .t{font-size:17px;font-weight:600;fill:#0f172a}
+      .s{font-size:13px;fill:#475569}
+      .lab{font-size:13px;font-weight:600}
+      .box{fill:#fff;stroke:#94a3b8;stroke-width:1.5;rx:10}
+    </style>
+  </defs>
+  <rect width="1400" height="860" fill="#f8fafc"/>
+  <text x="30" y="40" font-size="24" font-weight="700" fill="#0f172a">E-Pharma: deployment and observability architecture</text>
+  <text x="30" y="64" class="s">Software Deployment Project · Docker Compose + GitHub Actions + Prometheus/Grafana + Loki/Alloy</text>
+
+  <!-- CI/CD lane -->
+  <rect x="30" y="90" width="1340" height="160" rx="14" fill="#f1f5f9" stroke="#cbd5e1" stroke-dasharray="6 4"/>
+  <text x="48" y="114" class="lab" fill="#334155">CI/CD (GitHub)</text>
+  <rect class="box" x="50" y="130" width="170" height="90"/><text x="70" y="165" class="t">Developer</text><text x="70" y="188" class="s">git push to main</text>
+  <rect class="box" x="290" y="130" width="190" height="90"/><text x="310" y="165" class="t">GitHub repository</text><text x="310" y="188" class="s">code, Dockerfiles,</text><text x="310" y="205" class="s">all tool configs</text>
+  <rect class="box" x="550" y="122" width="520" height="106"/><text x="570" y="150" class="t">GitHub Actions · .github/workflows/ci-cd.yml</text>
+  <g font-size="13" fill="#0f172a">
+    <rect x="570" y="165" width="105" height="44" rx="8" fill="#e0f2fe" stroke="#7dd3fc"/><text x="586" y="192">1 Build</text>
+    <rect x="690" y="165" width="105" height="44" rx="8" fill="#e0f2fe" stroke="#7dd3fc"/><text x="700" y="185">2 Test</text><text x="700" y="201" font-size="11" fill="#475569">pytest 178</text>
+    <rect x="810" y="165" width="115" height="44" rx="8" fill="#e0f2fe" stroke="#7dd3fc"/><text x="820" y="185">3 Package</text><text x="820" y="201" font-size="11" fill="#475569">docker build</text>
+    <rect x="940" y="165" width="115" height="44" rx="8" fill="#e0f2fe" stroke="#7dd3fc"/><text x="950" y="185">4 Smoke test</text><text x="950" y="201" font-size="11" fill="#475569">compose up</text>
+  </g>
+  <rect class="box" x="1140" y="130" width="210" height="90"/><text x="1160" y="165" class="t">GHCR registry</text><text x="1160" y="188" class="s">ghcr.io/&lt;owner&gt;/epharma-</text><text x="1160" y="205" class="s">backend · shop · panel</text>
+  <path d="M220 175 H288" stroke="#475569" stroke-width="2" marker-end="url(#g)"/>
+  <path d="M480 175 H548" stroke="#475569" stroke-width="2" marker-end="url(#g)"/>
+  <path d="M1070 175 H1138" stroke="#475569" stroke-width="2" marker-end="url(#g)"/>
+  <text x="1076" y="165" font-size="11" fill="#475569">push</text>
+
+  <!-- Docker host -->
+  <rect x="30" y="280" width="1340" height="500" rx="14" fill="#ffffff" stroke="#0ea5e9" stroke-width="2"/>
+  <text x="48" y="306" class="lab" fill="#0369a1">Docker host · docker compose up (docker-compose.yml) · network "epharma_default"</text>
+
+  <rect class="box" x="50" y="340" width="150" height="80"/><text x="68" y="372" class="t">Browser</text><text x="68" y="395" class="s">customer / staff</text>
+  <rect class="box" x="260" y="330" width="210" height="70"/><text x="278" y="358" class="t">shop · nginx</text><text x="278" y="380" class="s">React build · :5173</text>
+  <rect class="box" x="260" y="420" width="210" height="70"/><text x="278" y="448" class="t">panel · nginx</text><text x="278" y="470" class="s">React build · :5174</text>
+  <rect x="540" y="340" width="260" height="170" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="2"/>
+  <text x="560" y="370" class="t">backend · FastAPI :8000</text>
+  <text x="560" y="395" class="s">REST API (products, orders, …)</text>
+  <text x="560" y="415" class="s">GET /health  (DB check)</text>
+  <text x="560" y="435" class="s">GET /metrics (prometheus_client)</text>
+  <text x="560" y="455" class="s">JSON logs to stdout</text>
+  <text x="560" y="475" class="s">/demo/slow · /demo/error</text>
+  <rect x="560" y="545" width="220" height="50" rx="8" fill="#f1f5f9" stroke="#94a3b8"/><text x="575" y="575" class="s">volume backend-data (SQLite)</text>
+
+  <rect x="900" y="330" width="210" height="90" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="918" y="360" class="t">Prometheus :9090</text><text x="918" y="382" class="s">scrape every 5 s</text><text x="918" y="402" class="s">alert-rules.yml (3 rules)</text>
+  <rect x="1170" y="440" width="180" height="110" rx="10" fill="#fdf4ff" stroke="#a21caf" stroke-width="2"/>
+  <text x="1188" y="470" class="t">Grafana :3000</text><text x="1188" y="492" class="s">dashboard: metrics,</text><text x="1188" y="512" class="s">logs and alerts</text><text x="1188" y="530" class="s">(provisioned)</text>
+  <rect x="900" y="600" width="210" height="90" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="918" y="630" class="t">Loki :3100</text><text x="918" y="652" class="s">log storage (TSDB, 7 days)</text><text x="918" y="672" class="s">label: service, level</text>
+  <rect x="540" y="640" width="260" height="90" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  <text x="560" y="670" class="t">Grafana Alloy :12345</text><text x="560" y="692" class="s">reads container logs via</text><text x="560" y="710" class="s">docker.sock, parses JSON level</text>
+  <rect x="260" y="640" width="210" height="90" rx="10" fill="#f1f5f9" stroke="#94a3b8"/>
+  <text x="278" y="670" class="t">Docker engine</text><text x="278" y="692" class="s">stdout logs of backend,</text><text x="278" y="710" class="s">shop, panel containers</text>
+
+  <!-- HTTP (green) -->
+  <path d="M200 370 H258" stroke="#15803d" stroke-width="2" marker-end="url(#h)"/>
+  <path d="M200 395 C230 395 230 455 258 455" stroke="#15803d" stroke-width="2" fill="none" marker-end="url(#h)"/>
+  <path d="M125 420 C125 520 400 520 538 480" stroke="#15803d" stroke-width="2" fill="none" marker-end="url(#h)"/>
+  <text x="300" y="530" font-size="12" fill="#15803d">API calls (JSON over HTTP)</text>
+  <path d="M670 510 V543" stroke="#475569" stroke-width="2" marker-end="url(#g)"/>
+  <!-- metrics (orange) -->
+  <path d="M898 375 H802" stroke="#ea580c" stroke-width="2.5" marker-end="url(#m)"/>
+  <text x="806" y="364" font-size="12" fill="#ea580c">scrape /metrics</text>
+  <path d="M1110 380 C1170 380 1240 390 1250 438" stroke="#ea580c" stroke-width="2.5" fill="none" marker-start="url(#m)"/>
+  <text x="1150" y="372" font-size="12" fill="#ea580c">PromQL queries</text>
+  <!-- logs (blue) -->
+  <path d="M545 505 C500 560 430 590 430 638" stroke="#2563eb" stroke-width="2" fill="none" stroke-dasharray="5 4"/>
+  <path d="M365 490 V638" stroke="#2563eb" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M472 685 H538" stroke="#2563eb" stroke-width="2.5" marker-end="url(#l)"/>
+  <text x="476" y="708" font-size="12" fill="#2563eb">read</text>
+  <path d="M800 670 H898" stroke="#2563eb" stroke-width="2.5" marker-end="url(#l)"/>
+  <text x="808" y="694" font-size="12" fill="#2563eb">push to Loki</text>
+  <path d="M1110 640 C1200 640 1250 600 1255 552" stroke="#2563eb" stroke-width="2.5" fill="none" marker-end="url(#l)" transform="" />
+  <text x="1150" y="625" font-size="12" fill="#2563eb">LogQL queries</text>
+
+  <!-- registry to host -->
+  <path d="M1245 220 V278" stroke="#475569" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#g)"/>
+  <text x="1255" y="258" font-size="11" fill="#475569">images can be pulled</text>
+
+  <!-- legend -->
+  <g font-size="13" transform="translate(40,808)">
+    <line x1="0" y1="0" x2="30" y2="0" stroke="#475569" stroke-width="2"/><text x="38" y="5" fill="#334155">code and images</text>
+    <line x1="180" y1="0" x2="210" y2="0" stroke="#15803d" stroke-width="2"/><text x="218" y="5" fill="#334155">user HTTP requests</text>
+    <line x1="380" y1="0" x2="410" y2="0" stroke="#ea580c" stroke-width="2.5"/><text x="418" y="5" fill="#334155">metrics</text>
+    <line x1="510" y1="0" x2="540" y2="0" stroke="#2563eb" stroke-width="2.5"/><text x="548" y="5" fill="#334155">logs</text>
+  </g>
+</svg>

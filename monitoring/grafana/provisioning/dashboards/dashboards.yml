@@ -1,0 +1,9 @@
+# Load every dashboard JSON file from /var/lib/grafana/dashboards into the "E-Pharma" folder.
+apiVersion: 1
+providers:
+  - name: epharma
+    folder: E-Pharma
+    type: file
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards

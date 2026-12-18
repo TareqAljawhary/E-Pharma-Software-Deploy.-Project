@@ -1,0 +1,19 @@
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+SQLAlchemy==2.1.9
+pydantic==2.14.4
+pydantic-settings==2.16.3
+email-validator==2.4.0
+PyJWT==2.15.1
+bcrypt==5.0.0
+python-multipart==0.0.34
+# Observability: Prometheus metrics at /metrics
+prometheus-client==0.27.0
+# AI assistant (Claude API)
+anthropic==2.11.0
+# PostgreSQL driver (only needed when DATABASE_URL points to Postgres)
+psycopg[binary]==3.2.13
+
+# testing
+pytest==9.2.0
+httpx==0.28.1

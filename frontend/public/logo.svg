@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="140" viewBox="0 0 520 140">
+  <title>E-Pharma, your online healthcare partner</title>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc242"/><stop offset="1" stop-color="#3f9b35"/></linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6fc4"/><stop offset="1" stop-color="#0c3f86"/></linearGradient>
+    <linearGradient id="e" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f6fc4"/><stop offset="1" stop-color="#0c3f86"/></linearGradient>
+    <linearGradient id="w" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c4f9e"/><stop offset="0.55" stop-color="#1f6fc4"/><stop offset="1" stop-color="#3f9b35"/></linearGradient>
+    <clipPath id="l"><rect x="0" y="0" width="60" height="120"/></clipPath>
+    <clipPath id="r"><rect x="60" y="0" width="60" height="120"/></clipPath>
+  </defs>
+  <g transform="translate(10 10)">
+    <g stroke-width="2" fill="none" stroke-linecap="round">
+      <g stroke="#5aae3a"><path d="M30 42 V32 H20"/><path d="M24 42 V36 H10"/><path d="M30 78 V88 H20"/><path d="M24 78 V84 H10"/></g>
+      <g stroke="#1c63b4"><path d="M90 42 V32 H100"/><path d="M96 42 V36 H110"/><path d="M90 78 V88 H100"/><path d="M96 78 V84 H110"/></g>
+    </g>
+    <g fill="#5aae3a"><circle cx="20" cy="32" r="2.6"/><circle cx="10" cy="36" r="2.6"/><circle cx="20" cy="88" r="2.6"/><circle cx="10" cy="84" r="2.6"/></g>
+    <g fill="#1c63b4"><circle cx="100" cy="32" r="2.6"/><circle cx="110" cy="36" r="2.6"/><circle cx="100" cy="88" r="2.6"/><circle cx="110" cy="84" r="2.6"/></g>
+    <path d="M42 12 H78 V42 H108 V78 H78 V108 H42 V78 H12 V42 H42 Z" fill="#fff"/>
+    <path d="M42 12 H78 V42 H108 V78 H78 V108 H42 V78 H12 V42 H42 Z" fill="none" stroke="url(#g)" stroke-width="9" stroke-linejoin="round" clip-path="url(#l)"/>
+    <path d="M42 12 H78 V42 H108 V78 H78 V108 H42 V78 H12 V42 H42 Z" fill="none" stroke="url(#b)" stroke-width="9" stroke-linejoin="round" clip-path="url(#r)"/>
+    <g fill="none" stroke="#3f9b35" stroke-width="2.6" stroke-linecap="round"><path d="M58 40 a6 6 0 0 1 6 6"/><path d="M58 34 a12 12 0 0 1 12 12"/></g>
+    <text x="24" y="82" font-size="58" font-weight="700" font-style="italic" font-family="Georgia, 'Times New Roman', serif" fill="url(#e)">e</text>
+    <polyline points="58,66 66,66 70,56 75,76 80,58 84,66 104,66" fill="none" stroke="#3f9b35" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="106" cy="66" r="3.6" fill="#7cc242"/>
+  </g>
+  <text x="145" y="78" font-family="Montserrat, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="56" letter-spacing="-1" fill="url(#w)">E-Pharma</text>
+  <text x="148" y="106" font-family="Montserrat, 'Segoe UI', Arial, sans-serif" font-weight="800" font-size="15" letter-spacing="1.2" fill="#3b4148">YOUR ONLINE HEALTHCARE PARTNER</text>
+</svg>

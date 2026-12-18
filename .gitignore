@@ -1,0 +1,14 @@
+# secrets
+.env
+backend/.env
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+backend/*.db
+backend/storage/
+# Node
+node_modules/
+dist/

@@ -135,8 +135,13 @@ jobs:
           curl --fail --silent --output /dev/null http://localhost:5173/
           curl --fail --silent --output /dev/null http://localhost:5174/
           python3 scripts/traffic.py --rounds 3 --pause 0.2
-          sleep 10
-          curl --fail --silent 'http://localhost:9090/api/v1/query?query=up{job="epharma-backend"}' | grep '"1"'
+          # Prometheus must see the backend as up (1). Try for up to 60 seconds.
+          # -G + --data-urlencode: curl would otherwise treat the { } in the query as a pattern and drop them
+          for i in $(seq 1 12); do
+            if curl --fail --silent -G http://localhost:9090/api/v1/query --data-urlencode 'query=up{job="epharma-backend"}' | grep '"1"'; then exit 0; fi
+            sleep 5
+          done
+          echo "Prometheus does not see the backend as up"; exit 1
 
       - name: Show backend logs
         if: always()
